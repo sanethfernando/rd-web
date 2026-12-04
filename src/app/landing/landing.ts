@@ -23,6 +23,7 @@ import { RouterLink } from '@angular/router';
       }
     </section>
     <div class="row g-4">
+      @if (auth.user()?.role !== 'RECRUITER') {
       <div class="col-md-6">
         <div class="app-card h-100 p-4 d-flex flex-column gap-3">
           <h2 class="h4 fw-bold mb-0">Job Applicant</h2>
@@ -35,6 +36,8 @@ import { RouterLink } from '@angular/router';
           </a>
         </div>
       </div>
+      }
+      @if (auth.user()?.role !== 'APPLICANT') {
       <div class="col-md-6">
         <div class="app-card h-100 p-4 d-flex flex-column gap-3">
           <h2 class="h4 fw-bold mb-0">Recruiter</h2>
@@ -47,6 +50,7 @@ import { RouterLink } from '@angular/router';
           </a>
         </div>
       </div>
+      }
     </div>
   `,
 })

@@ -98,7 +98,7 @@ export class Login {
       .login(this.email().trim(), this.password())
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
-        next: () => this.router.navigateByUrl(safeReturnUrl(this.returnUrl())),
+        next: () => this.router.navigateByUrl(safeReturnUrl(this.returnUrl() ?? '/dashboard')),
         error: (e: ApiError) => this.error.set(e.message),
       });
   }

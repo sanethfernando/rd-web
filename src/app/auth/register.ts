@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthStore } from '../core/auth/auth.store';
 import { ApiError } from '../core/error.interceptor';
+import { UserRole } from '../core/models/api.models';
 import { safeReturnUrl } from './login';
 
 export const MIN_PASSWORD = 8;
@@ -20,6 +21,19 @@ export const MIN_PASSWORD = 8;
         </p>
       </div>
       <form class="d-flex flex-column gap-3" (ngSubmit)="submit()">
+        <div>
+          <label class="form-label small fw-semibold" for="role">I am a</label>
+          <select
+            id="role"
+            name="role"
+            class="form-select"
+            [ngModel]="role()"
+            (ngModelChange)="role.set($event)"
+          >
+            <option value="APPLICANT">Job applicant</option>
+            <option value="RECRUITER">Recruiter</option>
+          </select>
+        </div>
         <div>
           <label class="form-label small fw-semibold" for="name">Name</label>
           <input
@@ -98,6 +112,7 @@ export class Register {
   readonly returnUrl = input<string>();
 
   protected readonly min = MIN_PASSWORD;
+  protected readonly role = signal<UserRole>('APPLICANT');
   protected readonly name = signal('');
   protected readonly email = signal('');
   protected readonly password = signal('');
@@ -122,10 +137,10 @@ export class Register {
     this.busy.set(true);
     this.error.set(null);
     this.auth
-      .register(this.name().trim(), this.email().trim(), this.password())
+      .register(this.name().trim(), this.email().trim(), this.password(), this.role())
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
-        next: () => this.router.navigateByUrl(safeReturnUrl(this.returnUrl())),
+        next: () => this.router.navigateByUrl(safeReturnUrl(this.returnUrl() ?? '/dashboard')),
         error: (e: ApiError) =>
           this.error.set(
             e.code === 'VALIDATION_ERROR' ? 'Please enter a valid email address.' : e.message,

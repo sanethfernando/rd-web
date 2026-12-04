@@ -144,7 +144,11 @@ export interface LlmHealth {
 
 // ---- Optional accounts (/api/auth, /api/me)
 
+export type UserRole = 'APPLICANT' | 'RECRUITER';
+
 export interface AuthUser {
+  /** Missing only in a session saved before roles existed, until it is refreshed. */
+  role?: UserRole;
   id: string;
   email: string;
   name: string;

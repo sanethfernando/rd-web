@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { safeReturnUrl } from '../../auth/login';
 import { errorInterceptor } from '../error.interceptor';
 import { authInterceptor } from './auth.interceptor';
-import { AuthStore, authGuard } from './auth.store';
+import { AuthStore, authGuard, roleGuard } from './auth.store';
 import { tokenStorage } from './token-storage';
 
 const session = { token: 't0k3n', user: { id: 'usr_1', email: 'ada@example.com', name: 'Ada' } };
@@ -82,6 +82,15 @@ describe('optional login', () => {
     expect(TestBed.inject(Router).serializeUrl(result as never)).toBe(
       '/login?returnUrl=%2Fhistory',
     );
+  });
+
+  it('keeps a logged-in user out of the other workspace', () => {
+    tokenStorage.write({ ...session, user: { ...session.user, role: 'APPLICANT' } });
+    const check = (role: 'APPLICANT' | 'RECRUITER') =>
+      TestBed.runInInjectionContext(() => roleGuard(role)({} as never, {} as never));
+    expect(check('APPLICANT')).toBe(true);
+    expect(TestBed.inject(Router).serializeUrl(check('RECRUITER') as never)).toBe('/dashboard');
+    backend.expectOne('/api/auth/me').flush({ ...session.user, role: 'APPLICANT' });
   });
 
   it('only returns to pages on this site after login', () => {

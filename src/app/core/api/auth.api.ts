@@ -1,13 +1,13 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { AuthResponse, AuthUser, ForgotPasswordResponse, HistoryEntry } from '../models/api.models';
+import { AuthResponse, AuthUser, ForgotPasswordResponse, HistoryEntry, UserRole } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
   private http = inject(HttpClient);
 
-  register(name: string, email: string, password: string) {
-    return this.http.post<AuthResponse>('/api/auth/register', { name, email, password });
+  register(name: string, email: string, password: string, role: UserRole) {
+    return this.http.post<AuthResponse>('/api/auth/register', { name, email, password, role });
   }
   login(email: string, password: string) {
     return this.http.post<AuthResponse>('/api/auth/login', { email, password });
