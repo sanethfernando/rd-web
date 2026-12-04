@@ -1,0 +1,112 @@
+<div class="d-flex flex-column gap-4">
+  <app-stepper [active]="2" [analysisId]="id()" />
+
+  @if (loading()) {
+    <p class="text-secondary" role="status">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading your
+      analysis…
+    </p>
+  }
+
+  @if (loadError(); as error) {
+    <div class="alert alert-gap mb-0" role="alert">
+      <strong>Could not load this analysis.</strong> {{ error }}
+    </div>
+    <a class="btn btn-outline-secondary align-self-start" routerLink="/applicant">Back to upload</a>
+  }
+
+  @if (analysis(); as a) {
+    @if (a.meta.source === 'fallback') {
+      <app-fallback-banner
+        [warnings]="a.meta.warnings"
+        [busy]="retrying()"
+        (retry)="retryWithAi()"
+      />
+    }
+    @if (retryError(); as error) {
+      <div class="alert alert-gap mb-0" role="alert">
+        <strong>Retry failed.</strong> {{ error }}
+      </div>
+    }
+
+    <section class="app-card p-4 d-flex flex-wrap align-items-center gap-4">
+      <app-match-ring [score]="a.matchScore" />
+      <div class="summary">
+        <div class="small text-secondary">Target role</div>
+        <h1 class="h4 fw-bold">{{ a.jdTitle }}</h1>
+        <p class="mb-2">{{ a.summary }}</p>
+        <div class="d-flex flex-wrap gap-2">
+          @if (experience(); as text) {
+            <span class="badge badge-soft-gray">{{ text }}</span>
+          }
+          <span class="badge badge-soft-gray"
+            >{{ a.have.length }} matched · {{ a.missing.length }} gaps</span
+          >
+        </div>
+      </div>
+    </section>
+
+    <div class="row g-4 align-items-start">
+      <section class="col-lg-6" aria-labelledby="have-title">
+        <div class="panel-have p-3 d-flex flex-column gap-2">
+          <h2 id="have-title" class="h5 fw-semibold have-title mb-1">
+            ✓ What You Have ({{ a.have.length }})
+          </h2>
+          @for (item of a.have; track $index) {
+            <article class="item">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <strong>{{ item.requirement }}</strong>
+                <span class="badge badge-soft-gray">{{ item.type | titlecase }}</span>
+                <span
+                  class="badge"
+                  [class]="item.strength === 'strong' ? 'badge-soft-blue' : 'badge-soft-gray'"
+                >
+                  {{ item.strength | titlecase }}
+                </span>
+              </div>
+              @if (item.evidence) {
+                <div class="small text-secondary mt-1">Evidence: {{ item.evidence }}</div>
+              }
+            </article>
+          } @empty {
+            <p class="small mb-0">No requirements from this job were found in your CV.</p>
+          }
+        </div>
+      </section>
+
+      <section class="col-lg-6" aria-labelledby="gap-title">
+        <div class="panel-gap p-3 d-flex flex-column gap-2">
+          <h2 id="gap-title" class="h5 fw-semibold gap-title mb-1">
+            ✕ What You Haven't ({{ a.missing.length }})
+          </h2>
+          @for (item of a.missing; track $index) {
+            <article class="item">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <strong>{{ item.requirement }}</strong>
+                <span class="badge badge-soft-gray">{{ item.type | titlecase }}</span>
+                <span
+                  class="badge"
+                  [class]="item.importance === 'required' ? 'badge-soft-orange' : 'badge-soft-gray'"
+                >
+                  {{ item.importance | titlecase }} · {{ item.priority | titlecase }}
+                </span>
+              </div>
+              @if (item.gapDetail) {
+                <div class="small text-secondary mt-1">{{ item.gapDetail }}</div>
+              }
+            </article>
+          } @empty {
+            <p class="small mb-0">No gaps found for this job.</p>
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between gap-3">
+      <a class="btn btn-outline-secondary" routerLink="/applicant">Back</a>
+      <a class="btn btn-primary" [routerLink]="['/applicant/analysis', a.analysisId, 'roadmap']">
+        Build my upskilling roadmap
+      </a>
+    </div>
+  }
+</div>
