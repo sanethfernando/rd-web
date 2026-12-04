@@ -14,7 +14,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
       role="img"
       [attr.aria-label]="value() + ' percent match'"
     >
-      <circle cx="60" cy="60" [attr.r]="radius" fill="none" stroke="#e4e4e7" stroke-width="12" />
+      <circle cx="60" cy="60" [attr.r]="radius" fill="none" stroke="#e2e8f0" stroke-width="12" />
       @if (value() > 0) {
         <circle
           cx="60"
@@ -27,10 +27,10 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
           transform="rotate(-90 60 60)"
         />
       }
-      <text x="60" y="62" text-anchor="middle" font-size="26" font-weight="700" fill="#18181b">
+      <text x="60" y="62" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">
         {{ value() }}%
       </text>
-      <text x="60" y="80" text-anchor="middle" font-size="12" fill="#52525b">match</text>
+      <text x="60" y="80" text-anchor="middle" font-size="12" fill="#5b6678">match</text>
     </svg>
   `,
   styles: ':host { display: inline-block; line-height: 0; }',

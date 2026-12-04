@@ -14,7 +14,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 2px solid #a1a1aa;
+  border: 2px solid #94a3b8;
   font-size: 13px;
 }
 
@@ -31,15 +31,15 @@
   color: #fff;
 }
 .step.done .circle {
-  background: #dbeafe;
-  border-color: #dbeafe;
-  color: #1e40af;
+  background: #dde9fc;
+  border-color: #dde9fc;
+  color: #0b3a8f;
 }
 
 .line {
   width: 48px;
   height: 2px;
-  background: #d4d4d8;
+  background: #cbd5e1;
 }
 .line.is-done {
   background: var(--app-primary);

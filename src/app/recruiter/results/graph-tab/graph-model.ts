@@ -13,8 +13,8 @@ export interface NodeStyle {
 
 export const NODE_STYLES = {
   job: { fill: '#18181b', stroke: '#18181b', text: '#ffffff' },
-  candidate: { fill: '#1d4ed8', stroke: '#1d4ed8', text: '#ffffff' },
-  covered: { fill: '#dbeafe', stroke: '#1d4ed8', text: '#1e3a8a' },
+  candidate: { fill: '#1a5fd0', stroke: '#1a5fd0', text: '#ffffff' },
+  covered: { fill: '#dde9fc', stroke: '#1a5fd0', text: '#0b2a6f' },
   requiredGap: { fill: '#c2410c', stroke: '#c2410c', text: '#ffffff' },
   preferredGap: { fill: '#ffedd5', stroke: '#c2410c', text: '#9a3412', dashed: true },
   extra: { fill: '#f4f4f5', stroke: '#a1a1aa', text: '#3f3f46' },
@@ -37,7 +37,7 @@ export function isRelation(type: string): boolean {
 
 export function linkColor(type: string): string {
   if (type === 'requires') return '#71717a';
-  if (type === 'has') return '#93c5fd';
+  if (type === 'has') return '#9fc2f5';
   if (type === 'in_domain') return '#c4b5fd';
   return '#d97706';
 }

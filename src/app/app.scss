@@ -1,5 +1,5 @@
 .role-switch {
-  background: #f4f4f5;
+  background: #f1f5f9;
   border-radius: 8px;
   padding: 4px;
   gap: 4px;
@@ -7,13 +7,14 @@
   .btn {
     border: 0;
     border-radius: 6px !important;
-    color: #3f3f46;
+    color: #334155;
     font-weight: 500;
   }
   .btn.active {
     background: #fff;
-    color: #18181b;
+    color: var(--app-primary);
     font-weight: 600;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 10%);
   }
 }
 
@@ -38,4 +39,10 @@
   span {
     color: #1d6fe0;
   }
+}
+
+.app-header {
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: saturate(180%) blur(10px);
+  z-index: 1020;
 }
