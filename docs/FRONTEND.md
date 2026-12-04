@@ -9,7 +9,7 @@ API contract: `docs/BACKEND.md` §5 in the `RD-Innovation-Challenge` repo. If th
 |---|---|
 | Framework | Angular 22, standalone components, signals |
 | Language | TypeScript (strict) |
-| UI | Angular Material |
+| Styling | Bootstrap 5.3 (CSS only, no Bootstrap JS) + custom CSS in `src/styles.scss` |
 | HTTP | `HttpClient` + RxJS |
 | Graph | `force-graph` (plain JS canvas library, wrapped in one component) |
 
@@ -19,9 +19,12 @@ From the `rd-web` folder (the app lives at the repo root; move `docs/` aside fir
 
 ```bash
 npx @angular/cli@22 new rd-web --directory . --routing --style=scss --ssr=false
-npx ng add @angular/material
-npm install force-graph
+npm install bootstrap force-graph
 ```
+
+Add `node_modules/bootstrap/dist/css/bootstrap.min.css` before `src/styles.scss` in the `styles` array of
+`angular.json`. Shared colours, cards, badges, the drop zone and the fallback banner are custom classes in
+`src/styles.scss`; per-screen styles go in each component's own `.scss`.
 
 ## 3. Structure
 
