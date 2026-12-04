@@ -64,6 +64,12 @@ npm run build
 | `/applicant/analysis/:id/roadmap` | 3. Roadmap for 4 weeks, 3 months, 6 months or a custom time |
 | `/recruiter` | Job description and 2–10 candidate CVs |
 | `/recruiter/evaluations/:id` | Ranking and recommendation, comparison, knowledge graph |
+| `/login`, `/register` | Optional account |
+| `/forgot-password`, `/reset-password` | Password reset (the demo shows the link, as there is no email server) |
+| `/history` | Past analyses and evaluations of the logged-in user |
+
+**Accounts are optional.** Every workspace works for guests. Logged-in users also get "My history", which links
+back to each result. The login token is kept in the browser and sent as `Authorization: Bearer` on `/api` calls.
 
 ## System architecture
 
@@ -143,3 +149,6 @@ flowchart TD
 - No keys, passwords or AI endpoint addresses are committed.
 - Model and CV text is displayed as text, never as HTML.
 - Use synthetic CVs for testing and demos.
+- Passwords are only sent to the backend, which stores a salted hash. After login, only same-site return links are
+  followed. The token is kept in `localStorage`, so it is exposed to any script injected into the page; the app
+  renders no HTML from users or the model, which keeps that risk low for a demo.
