@@ -64,8 +64,15 @@ export class Dashboard {
   private readonly history = signal<HistoryEntry[]>([]);
   protected readonly error = signal<string | null>(null);
 
+  /** The account's role; for an account without one, the kind of its latest result. */
+  private readonly role = computed(
+    () =>
+      this.auth.user()?.role ??
+      (this.history()[0]?.kind === 'evaluation' ? 'RECRUITER' : 'APPLICANT'),
+  );
+
   protected readonly view = computed(() =>
-    this.auth.user()?.role === 'RECRUITER'
+    this.role() === 'RECRUITER'
       ? {
           title: 'Recruiter dashboard',
           action: 'New evaluation',
