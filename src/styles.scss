@@ -1,5 +1,9 @@
 // Global custom styles. Bootstrap is loaded before this file (see angular.json "styles").
 // Colors follow the Figma wireframes.
+.auth-card {
+  max-width: 440px;
+}
+
 :root {
   --app-primary: #1d4ed8;
   --app-primary-dark: #1e3a8a;

@@ -1,8 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, map, of, switchMap, timer } from 'rxjs';
 import { HealthApi } from './core/api/health.api';
+import { AuthStore } from './core/auth/auth.store';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
@@ -12,6 +13,13 @@ import { HealthApi } from './core/api/health.api';
 })
 export class App {
   private health = inject(HealthApi);
+  private router = inject(Router);
+  protected readonly auth = inject(AuthStore);
+
+  protected logout(): void {
+    this.auth.logout();
+    this.router.navigateByUrl('/');
+  }
 
   /** Polled every 60 s. A failed call means the backend itself cannot be reached. */
   protected readonly aiStatus = toSignal(

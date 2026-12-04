@@ -11,6 +11,16 @@
       <span class="status-dot" [class.is-ok]="aiOk()" aria-hidden="true"></span>
       {{ aiStatus() }}
     </span>
+    <div class="d-flex align-items-center gap-2 small">
+      @if (auth.user(); as user) {
+        <a class="btn btn-sm btn-outline-primary" routerLink="/history" routerLinkActive="active">My history</a>
+        <span class="text-secondary text-truncate account-name" [title]="user.email">{{ user.name }}</span>
+        <button class="btn btn-sm btn-link text-secondary" type="button" (click)="logout()">Log out</button>
+      } @else {
+        <a class="btn btn-sm btn-link" routerLink="/login">Log in</a>
+        <a class="btn btn-sm btn-primary" routerLink="/register">Sign up</a>
+      }
+    </div>
   </nav>
 </header>
 <main class="container-xl py-4">

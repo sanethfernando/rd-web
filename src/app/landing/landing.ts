@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { AuthStore } from '../core/auth/auth.store';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -10,6 +11,16 @@ import { RouterLink } from '@angular/router';
       <p class="text-secondary fs-5">
         Choose your workspace. Every analysis runs on the company-provided gemma4:26b model.
       </p>
+      @if (auth.user(); as user) {
+        <p class="small text-secondary mb-0">
+          Logged in as {{ user.name }}. Your results are saved to <a routerLink="/history">My history</a>.
+        </p>
+      } @else {
+        <p class="small text-secondary mb-0">
+          No account needed: continue as a guest, or
+          <a routerLink="/login">log in</a> to keep a history of your results.
+        </p>
+      }
     </section>
     <div class="row g-4">
       <div class="col-md-6">
@@ -39,4 +50,6 @@ import { RouterLink } from '@angular/router';
     </div>
   `,
 })
-export class Landing {}
+export class Landing {
+  protected readonly auth = inject(AuthStore);
+}
