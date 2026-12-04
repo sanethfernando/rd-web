@@ -1,0 +1,80 @@
+// Global custom styles. Bootstrap is loaded before this file (see angular.json "styles").
+// Colors follow the Figma wireframes.
+:root {
+  --app-primary: #1d4ed8;
+  --app-primary-dark: #1e3a8a;
+  --app-primary-soft: #eff6ff;
+  --app-gap: #c2410c;
+  --app-gap-soft: #fff7ed;
+  --app-warn-soft: #fefce8;
+  --app-border: #e4e4e7;
+  --app-muted: #52525b;
+  --app-bg: #fafafa;
+
+  // Point Bootstrap's own variables at the same palette.
+  --bs-primary: var(--app-primary);
+  --bs-primary-rgb: 29, 78, 216;
+  --bs-body-font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-body-bg: var(--app-bg);
+  --bs-border-color: var(--app-border);
+  --bs-secondary-color: var(--app-muted);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-bg: var(--app-primary-dark);
+  --bs-btn-hover-border-color: var(--app-primary-dark);
+  --bs-btn-active-bg: var(--app-primary-dark);
+  --bs-btn-disabled-bg: var(--app-primary);
+  --bs-btn-disabled-border-color: var(--app-primary);
+}
+
+.app-card {
+  background: #fff;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+}
+
+// "What You Have" / "What You Haven't" columns and gap highlights
+.panel-have {
+  background: var(--app-primary-soft);
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+}
+.panel-gap {
+  background: var(--app-gap-soft);
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+}
+
+.badge-soft-blue {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.badge-soft-orange {
+  background: #ffedd5;
+  color: #9a3412;
+}
+.badge-soft-gray {
+  background: #f4f4f5;
+  color: #3f3f46;
+}
+
+// Shown when meta.source === 'fallback'
+.fallback-banner {
+  background: var(--app-warn-soft);
+  border: 1px solid #facc15;
+  color: #713f12;
+}
+
+.dropzone {
+  border: 2px dashed #a1a1aa;
+  border-radius: 10px;
+  background: var(--app-bg);
+  cursor: pointer;
+}
+.dropzone.is-dragover {
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+}
