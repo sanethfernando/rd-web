@@ -30,13 +30,17 @@ const PRESETS: Preset[] = [
   { label: '6 months', value: 6, unit: 'months' },
 ];
 
+import { roadmapReport } from '../../shared/report';
+import { ReportActions } from '../../shared/report-actions';
+
 @Component({
   selector: 'app-roadmap',
-  imports: [FallbackBanner, FormsModule, RouterLink, Stepper, TitleCasePipe],
+  imports: [ReportActions, FallbackBanner, FormsModule, RouterLink, Stepper, TitleCasePipe],
   templateUrl: './roadmap.html',
   styleUrl: './roadmap.scss',
 })
 export class Roadmap {
+  protected readonly toReport = roadmapReport;
   private readonly applicant = inject(ApplicantApi);
 
   /** Analysis id from the route. */

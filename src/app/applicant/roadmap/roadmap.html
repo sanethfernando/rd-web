@@ -125,6 +125,8 @@
       Plan for {{ p.timeframeLabel }} · {{ p.hoursPerWeek }} hours per week
     </h2>
 
+    <app-report-actions [report]="toReport.bind(null, p)" />
+
     <ol class="timeline list-unstyled mb-0">
       @for (phase of p.phases; track phase.slot) {
         <li class="phase">

@@ -40,6 +40,8 @@
       </div>
     }
 
+    <app-report-actions class="align-self-end" [report]="toReport.bind(null, e)" />
+
     <ul class="nav nav-underline border-bottom" role="tablist">
       @for (item of tabs; track item.key) {
         <li class="nav-item" role="presentation">

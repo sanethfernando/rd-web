@@ -13,13 +13,17 @@ import { RankingTab } from './ranking-tab/ranking-tab';
 
 type Tab = 'ranking' | 'comparison' | 'graph';
 
+import { evaluationReport } from '../../shared/report';
+import { ReportActions } from '../../shared/report-actions';
+
 @Component({
   selector: 'app-results',
-  imports: [ComparisonTab, FallbackBanner, GraphTab, RankingTab],
+  imports: [ReportActions, ComparisonTab, FallbackBanner, GraphTab, RankingTab],
   templateUrl: './results.html',
   styleUrl: './results.scss',
 })
 export class Results {
+  protected readonly toReport = evaluationReport;
   private readonly recruiter = inject(RecruiterApi);
   private readonly router = inject(Router);
   private readonly store = inject(RecruiterStore);

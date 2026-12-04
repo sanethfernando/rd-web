@@ -10,13 +10,17 @@ import { FallbackBanner } from '../../shared/fallback-banner';
 import { MatchRing } from '../../shared/match-ring';
 import { Stepper } from '../../shared/stepper/stepper';
 
+import { analysisReport } from '../../shared/report';
+import { ReportActions } from '../../shared/report-actions';
+
 @Component({
   selector: 'app-gap-analysis',
-  imports: [FallbackBanner, MatchRing, RouterLink, Stepper, TitleCasePipe],
+  imports: [ReportActions, FallbackBanner, MatchRing, RouterLink, Stepper, TitleCasePipe],
   templateUrl: './gap-analysis.html',
   styleUrl: './gap-analysis.scss',
 })
 export class GapAnalysis {
+  protected readonly toReport = analysisReport;
   private readonly applicant = inject(ApplicantApi);
   private readonly router = inject(Router);
 
