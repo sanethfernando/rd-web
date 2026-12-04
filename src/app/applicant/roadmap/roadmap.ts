@@ -122,6 +122,16 @@ export class Roadmap {
     this.create({ timeframeValue, timeframeUnit, hoursPerWeek: plan.hoursPerWeek });
   }
 
+  readonly allOpen = computed(() => {
+    const phases = this.plan()?.phases ?? [];
+    return phases.length > 0 && phases.every((p) => this.open().has(p.slot));
+  });
+
+  toggleAll(): void {
+    const phases = this.plan()?.phases ?? [];
+    this.open.set(new Set(this.allOpen() ? [] : phases.map((p) => p.slot)));
+  }
+
   toggle(slot: number): void {
     this.open.update((current) => {
       const next = new Set(current);

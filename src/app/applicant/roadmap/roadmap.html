@@ -1,17 +1,25 @@
 <div class="d-flex flex-column gap-4">
   <app-stepper [active]="3" [analysisId]="id()" />
 
-  <section class="app-card p-4 d-flex flex-column gap-3">
-    <h1 class="h4 fw-bold mb-0">Your upskilling roadmap</h1>
+  <section class="app-card planner">
+    <div class="planner-head">
+      <div>
+        <div class="eyebrow">Step 3 · Plan</div>
+        <h1 class="h4 fw-bold mb-1">Your upskilling roadmap</h1>
+        <p class="text-secondary mb-0">
+          Pick how long you have and how many hours a week you can study. Gaps that matter most
+          come first.
+        </p>
+      </div>
+    </div>
 
-    <form class="d-flex flex-wrap align-items-end gap-3" (ngSubmit)="generate()">
+    <form class="planner-form" (ngSubmit)="generate()">
       <fieldset>
-        <legend class="small fw-semibold mb-2">Target timeframe</legend>
-        <div class="segmented d-flex flex-wrap gap-1">
+        <legend class="field-label">Target timeframe</legend>
+        <div class="segmented">
           @for (preset of presets; track preset.label) {
             <button
               type="button"
-              class="btn btn-sm"
               [class.active]="selected() === preset.label"
               [attr.aria-pressed]="selected() === preset.label"
               (click)="selected.set(preset.label)"
@@ -21,7 +29,6 @@
           }
           <button
             type="button"
-            class="btn btn-sm"
             [class.active]="selected() === 'Custom'"
             [attr.aria-pressed]="selected() === 'Custom'"
             (click)="selected.set('Custom')"
@@ -33,7 +40,7 @@
 
       @if (selected() === 'Custom') {
         <div>
-          <label class="form-label small fw-semibold" for="custom-value">Length</label>
+          <label class="field-label" for="custom-value">Length</label>
           <div class="input-group custom-length">
             <input
               id="custom-value"
@@ -60,32 +67,38 @@
       }
 
       <div>
-        <label class="form-label small fw-semibold" for="hours">Hours per week</label>
-        <input
-          id="hours"
-          name="hours"
-          type="number"
-          class="form-control hours"
-          min="1"
-          [max]="maxHours"
-          [ngModel]="hours()"
-          (ngModelChange)="hours.set($event)"
-        />
+        <label class="field-label" for="hours">Hours per week</label>
+        <div class="input-group hours">
+          <input
+            id="hours"
+            name="hours"
+            type="number"
+            class="form-control"
+            min="1"
+            [max]="maxHours"
+            [ngModel]="hours()"
+            (ngModelChange)="hours.set($event)"
+          />
+          <span class="input-group-text">hrs</span>
+        </div>
       </div>
 
       <button
         type="submit"
-        class="btn btn-primary"
+        class="btn btn-primary generate"
         [disabled]="!!formError() || generating() || loading()"
       >
+        @if (generating()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        }
         {{ generating() ? 'Generating…' : 'Generate roadmap' }}
       </button>
     </form>
 
     @if (formError(); as error) {
-      <div class="small text-gap" role="alert">{{ error }}</div>
+      <div class="hint is-error" role="alert">{{ error }}</div>
     } @else {
-      <div class="small text-secondary">{{ preview() }}</div>
+      <div class="hint">{{ preview() }}</div>
     }
   </section>
 
@@ -96,10 +109,13 @@
     </p>
   }
   @if (generating()) {
-    <p class="text-secondary mb-0" role="status">
-      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Building your
-      plan. This can take a minute…
-    </p>
+    <div class="app-card generating" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      <div>
+        <strong>Building your plan</strong>
+        <div class="small text-secondary">This can take a minute.</div>
+      </div>
+    </div>
   }
   @if (loadError(); as error) {
     <div class="alert alert-gap mb-0" role="alert">
@@ -121,19 +137,62 @@
       />
     }
 
-    <h2 class="h6 fw-semibold mb-0">
-      Plan for {{ p.timeframeLabel }} · {{ p.hoursPerWeek }} hours per week
-    </h2>
+    <section class="app-card overview">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <div class="eyebrow">Your plan</div>
+          <h2 class="h5 fw-bold mb-0">
+            Plan for {{ p.timeframeLabel }} · {{ p.hoursPerWeek }} hours per week
+          </h2>
+        </div>
+        <app-report-actions [report]="toReport.bind(null, p)" />
+      </div>
 
-    <app-report-actions [report]="toReport.bind(null, p)" />
+      <dl class="stats">
+        <div>
+          <dt>Duration</dt>
+          <dd>{{ p.timeframeWeeks }} <small>weeks</small></dd>
+        </div>
+        <div>
+          <dt>Phases</dt>
+          <dd>{{ p.phases.length }}</dd>
+        </div>
+        <div>
+          <dt>Weekly effort</dt>
+          <dd>{{ p.hoursPerWeek }} <small>hrs</small></dd>
+        </div>
+        <div>
+          <dt>Total study time</dt>
+          <dd>{{ p.timeframeWeeks * p.hoursPerWeek }} <small>hrs</small></dd>
+        </div>
+      </dl>
+
+      <div class="span-bar" aria-hidden="true">
+        @for (phase of p.phases; track phase.slot) {
+          <button
+            type="button"
+            tabindex="-1"
+            [class.is-open]="open().has(phase.slot)"
+            [style.flex-grow]="phase.endWeek - phase.startWeek + 1"
+            [title]="phase.title"
+            (click)="toggle(phase.slot)"
+          ></button>
+        }
+      </div>
+    </section>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <h2 class="h6 fw-bold mb-0">Phases</h2>
+      <button type="button" class="btn btn-sm btn-link text-decoration-none" (click)="toggleAll()">
+        {{ allOpen() ? 'Collapse all' : 'Expand all' }}
+      </button>
+    </div>
 
     <ol class="timeline list-unstyled mb-0">
       @for (phase of p.phases; track phase.slot) {
-        <li class="phase">
-          <span class="dot" [class.is-open]="open().has(phase.slot)" aria-hidden="true">{{
-            phase.slot
-          }}</span>
-          <article class="app-card">
+        <li class="phase" [class.is-open]="open().has(phase.slot)">
+          <span class="node" aria-hidden="true">{{ phase.slot }}</span>
+          <article class="app-card phase-card">
             <button
               type="button"
               class="phase-head"
@@ -147,29 +206,42 @@
                     : 'Weeks ' + phase.startWeek + '–' + phase.endWeek
                 }}
               </span>
-              <span class="fw-semibold">{{ phase.title }}</span>
-              @for (skill of phase.focusSkills; track $index) {
-                <span class="badge badge-soft-orange">{{ skill }}</span>
-              }
-              <span class="chevron ms-auto" aria-hidden="true">{{
-                open().has(phase.slot) ? '▴' : '▾'
-              }}</span>
+              <span class="phase-title">{{ phase.title }}</span>
+              <span class="skills">
+                @for (skill of phase.focusSkills; track $index) {
+                  <span class="skill">{{ skill }}</span>
+                }
+              </span>
+              <svg
+                class="chevron"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </button>
 
             @if (open().has(phase.slot)) {
-              <div class="phase-body d-flex flex-column gap-3">
-                <div class="row g-3 small">
+              <div class="phase-body">
+                <div class="row g-4">
                   <div class="col-md-6">
-                    <h3 class="h6 small fw-bold">Objectives</h3>
-                    <ul class="mb-0 ps-3">
+                    <h3 class="section-label">Objectives</h3>
+                    <ul class="checks">
                       @for (objective of phase.objectives; track $index) {
                         <li>{{ objective }}</li>
                       }
                     </ul>
                   </div>
                   <div class="col-md-6">
-                    <h3 class="h6 small fw-bold">Activities</h3>
-                    <ul class="mb-0 ps-3">
+                    <h3 class="section-label">Activities</h3>
+                    <ul class="steps">
                       @for (activity of phase.activities; track $index) {
                         <li>{{ activity }}</li>
                       }
@@ -177,15 +249,22 @@
                   </div>
                 </div>
                 @if (phase.resources.length) {
-                  <div class="d-flex flex-wrap gap-2">
-                    @for (resource of phase.resources; track $index) {
-                      <span class="resource small"
-                        >{{ resource.name }} · {{ resource.type | titlecase }}</span
-                      >
-                    }
+                  <div>
+                    <h3 class="section-label">Resources</h3>
+                    <div class="d-flex flex-wrap gap-2">
+                      @for (resource of phase.resources; track $index) {
+                        <span class="resource">
+                          <span class="resource-type">{{ resource.type | titlecase }}</span>
+                          {{ resource.name }}
+                        </span>
+                      }
+                    </div>
                   </div>
                 }
-                <div class="milestone small"><strong>Milestone:</strong> {{ phase.milestone }}</div>
+                <div class="milestone">
+                  <span class="milestone-label">Milestone</span>
+                  {{ phase.milestone }}
+                </div>
               </div>
             }
           </article>
@@ -193,12 +272,15 @@
       }
     </ol>
 
-    <section class="panel-have p-3">
-      <h2 class="h6 fw-semibold outcome">Expected outcome</h2>
-      <p class="small mb-0 outcome">{{ p.finalOutcome }}</p>
+    <section class="outcome">
+      <div class="eyebrow">Expected outcome</div>
+      <p class="mb-0">{{ p.finalOutcome }}</p>
     </section>
   } @else if (!loading() && !generating() && !loadError()) {
-    <p class="text-secondary mb-0">Choose a timeframe and generate your first roadmap.</p>
+    <div class="app-card empty">
+      <h2 class="h6 fw-bold mb-1">No roadmap yet</h2>
+      <p class="text-secondary mb-0">Choose a timeframe and generate your first roadmap.</p>
+    </div>
   }
 
   <div>
