@@ -1,0 +1,158 @@
+<div class="d-flex flex-column gap-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Applicant workspace</h1>
+    <p class="text-secondary mb-0">
+      Compare your CV with a job you want, then get a plan to close the gaps.
+    </p>
+  </div>
+
+  <app-stepper [active]="1" />
+
+  <div class="row g-4">
+    <!-- CV -->
+    <section class="col-lg-6">
+      <div class="app-card h-100 p-4 d-flex flex-column gap-3">
+        <h2 class="h5 fw-semibold mb-0">Your CV</h2>
+        <app-file-drop
+          label="Drag & drop your CV, or"
+          [disabled]="cvBusy()"
+          (filesSelected)="onCvSelected($event)"
+        />
+
+        @if (cvBusy()) {
+          <p class="small text-secondary mb-0" role="status">
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Reading
+            your CV…
+          </p>
+        }
+        @if (cvError(); as error) {
+          <div class="alert alert-gap small mb-0" role="alert">{{ error }}</div>
+        }
+        @if (store.cvDoc(); as cv) {
+          <div class="file-row d-flex align-items-center justify-content-between gap-3">
+            <div class="min-w-0">
+              <div class="fw-semibold text-truncate">{{ cv.filename }}</div>
+              <div class="small text-secondary">
+                {{ cv.charCount.toLocaleString() }} characters extracted
+              </div>
+            </div>
+            <span class="badge badge-soft-blue">Ready</span>
+          </div>
+          <div>
+            <div class="small fw-semibold text-body-secondary mb-1">Text preview</div>
+            <p class="preview small mb-0">{{ cv.preview }}</p>
+          </div>
+          @for (warning of cv.warnings; track warning) {
+            <p class="small text-secondary mb-0">{{ warning }}</p>
+          }
+        }
+      </div>
+    </section>
+
+    <!-- Job description -->
+    <section class="col-lg-6">
+      <div class="app-card h-100 p-4 d-flex flex-column gap-3">
+        <h2 class="h5 fw-semibold mb-0">Target job description</h2>
+        <ul class="nav nav-tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              type="button"
+              class="nav-link"
+              role="tab"
+              [class.active]="store.jdMode() === 'paste'"
+              [attr.aria-selected]="store.jdMode() === 'paste'"
+              (click)="setJdMode('paste')"
+            >
+              Paste text
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              type="button"
+              class="nav-link"
+              role="tab"
+              [class.active]="store.jdMode() === 'file'"
+              [attr.aria-selected]="store.jdMode() === 'file'"
+              (click)="setJdMode('file')"
+            >
+              Upload file
+            </button>
+          </li>
+        </ul>
+
+        @if (store.jdMode() === 'paste') {
+          <div>
+            <label for="jd-text" class="form-label small fw-semibold">Job description</label>
+            <textarea
+              id="jd-text"
+              class="form-control"
+              rows="12"
+              [maxlength]="jdMax"
+              placeholder="Paste the full job description here — title, requirements, responsibilities…"
+              [ngModel]="store.jdText()"
+              (ngModelChange)="store.jdText.set($event)"
+            ></textarea>
+            <div
+              class="small text-end mt-1"
+              [class.text-secondary]="jdReady() || jdLength() === 0"
+              [class.text-gap]="!jdReady() && jdLength() > 0"
+            >
+              {{ jdLength().toLocaleString() }} / {{ jdMax.toLocaleString() }} characters · minimum
+              {{ jdMin }}
+            </div>
+          </div>
+        } @else {
+          <app-file-drop
+            label="Drag & drop the job description, or"
+            [disabled]="jdBusy()"
+            (filesSelected)="onJdFileSelected($event)"
+          />
+          @if (jdBusy()) {
+            <p class="small text-secondary mb-0" role="status">
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Reading
+              the job description…
+            </p>
+          }
+          @if (store.jdDoc(); as jd) {
+            <div class="file-row d-flex align-items-center justify-content-between gap-3">
+              <div class="min-w-0">
+                <div class="fw-semibold text-truncate">{{ jd.filename }}</div>
+                <div class="small text-secondary">
+                  {{ jd.charCount.toLocaleString() }} characters extracted
+                </div>
+              </div>
+              <span class="badge badge-soft-blue">Ready</span>
+            </div>
+          }
+        }
+        @if (jdError(); as error) {
+          <div class="alert alert-gap small mb-0" role="alert">{{ error }}</div>
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (analyzeError(); as error) {
+    <div class="alert alert-gap mb-0" role="alert">
+      <strong>Analysis failed.</strong> {{ error }}
+    </div>
+  }
+
+  <div class="d-flex flex-wrap justify-content-end align-items-center gap-3">
+    @if (stage(); as text) {
+      <span class="small text-secondary" role="status">
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ text }}
+      </span>
+    } @else if (!canAnalyze()) {
+      <span class="small text-secondary">Add your CV and the job description to continue</span>
+    }
+    <button
+      type="button"
+      class="btn btn-primary px-4"
+      [disabled]="!canAnalyze()"
+      (click)="analyze()"
+    >
+      Analyze my fit
+    </button>
+  </div>
+</div>
