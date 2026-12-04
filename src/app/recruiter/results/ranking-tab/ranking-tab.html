@@ -1,0 +1,131 @@
+<div class="d-flex flex-column gap-4">
+  @if (evaluation().recommendation; as rec) {
+    <section class="recommendation p-4 d-flex flex-column gap-3" aria-labelledby="recommended-name">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <div>
+          <div class="small fw-bold text-uppercase text-primary">☆ Recommended candidate</div>
+          <h2 id="recommended-name" class="h3 fw-bold mb-0">{{ rec.name }}</h2>
+        </div>
+        <div class="text-end">
+          <div class="big-score">{{ score(rec.finalScore) }}</div>
+          <div class="small text-secondary">final score / 100</div>
+        </div>
+      </div>
+      <p class="mb-0">{{ rec.reasoning }}</p>
+      <div class="row g-3">
+        @if (runnerUp(); as other) {
+          <div class="col-md-6">
+            <div class="note h-100">
+              <h3 class="h6 fw-bold">
+                Why not {{ other.name }} (runner-up, {{ score(other.finalScore) }})
+              </h3>
+              <ul class="small mb-0 ps-3">
+                @for (reason of rec.whyNotRunnerUp; track $index) {
+                  <li>{{ reason }}</li>
+                } @empty {
+                  <li>Very close on requirements; compare them side by side.</li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+        <div class="col-md-6">
+          <div class="note h-100">
+            <h3 class="h6 fw-bold">Risks to check in interview</h3>
+            <ul class="small mb-0 ps-3">
+              @for (risk of rec.risks; track $index) {
+                <li>{{ risk }}</li>
+              } @empty {
+                <li>No specific risks were identified.</li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <section class="app-card p-4">
+    <h2 class="h5 fw-semibold">Ranking</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-2">
+        <thead>
+          <tr class="small text-secondary text-uppercase">
+            <th scope="col">Rank</th>
+            <th scope="col">Candidate</th>
+            <th scope="col">Final score</th>
+            <th scope="col">Required</th>
+            <th scope="col">Experience</th>
+            <th scope="col">Summary</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of ranking(); track c.candidateId) {
+            <tr class="candidate-row" (click)="toggle(c.candidateId)">
+              <td>#{{ c.rank }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-link p-0 text-start name"
+                  [attr.aria-expanded]="openId() === c.candidateId"
+                  (click)="$event.stopPropagation(); toggle(c.candidateId)"
+                >
+                  {{ c.name }}
+                </button>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="bar" aria-hidden="true">
+                    <div [style.width.%]="score(c.finalScore)"></div>
+                  </div>
+                  <strong>{{ score(c.finalScore) }}</strong>
+                </div>
+              </td>
+              <td class="text-nowrap">{{ c.requiredMatched }} / {{ c.requiredTotal }}</td>
+              <td class="text-nowrap">{{ c.years === null ? 'Not stated' : c.years + ' yrs' }}</td>
+              <td class="summary">{{ c.summary }}</td>
+            </tr>
+            @if (openId() === c.candidateId) {
+              <tr>
+                <td colspan="6">
+                  <div class="details row g-3 small">
+                    <div class="col-md-4">
+                      <span class="badge badge-soft-blue mb-2">Strengths</span>
+                      <ul class="mb-0 ps-3">
+                        @for (item of c.strengths; track $index) {
+                          <li>{{ item }}</li>
+                        } @empty {
+                          <li>None listed</li>
+                        }
+                      </ul>
+                    </div>
+                    <div class="col-md-4">
+                      <span class="badge badge-soft-orange mb-2">Weaknesses</span>
+                      <ul class="mb-0 ps-3">
+                        @for (item of c.weaknesses; track $index) {
+                          <li>{{ item }}</li>
+                        } @empty {
+                          <li>None listed</li>
+                        }
+                      </ul>
+                    </div>
+                    <div class="col-md-4">
+                      <span class="badge badge-soft-gray mb-2">Matched / missing required</span>
+                      <div>Matched: {{ c.matchedRequired.join(', ') || 'none' }}</div>
+                      <div>Missing: {{ c.missingRequired.join(', ') || 'none' }}</div>
+                      <div class="text-secondary mt-1">
+                        Rule score {{ score(c.deterministicScore) }} · AI score
+                        {{ c.llmScore === null ? 'unavailable' : score(c.llmScore) }}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-secondary mb-0">Click a row to show or hide strengths and weaknesses.</p>
+  </section>
+</div>
