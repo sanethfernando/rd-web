@@ -13,7 +13,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent;
-    expect(text).toContain('Recruitment & Career Gap Platform');
+    expect(text).toContain('TalentIQ');
     expect(text).toContain('Applicant');
     expect(text).toContain('Recruiter');
   });

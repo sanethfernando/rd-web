@@ -20,13 +20,3 @@
 .account-name {
   max-width: 140px;
 }
-
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--app-gap);
-}
-.status-dot.is-ok {
-  background: #16a34a;
-}

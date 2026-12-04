@@ -1,8 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, ElementRef, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { catchError, map, of, switchMap, timer } from 'rxjs';
-import { HealthApi } from './core/api/health.api';
 import { AuthStore } from './core/auth/auth.store';
 
 @Component({
@@ -10,29 +7,22 @@ import { AuthStore } from './core/auth/auth.store';
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
+  host: { '(document:click)': 'closeOnOutsideClick($event)' },
 })
 export class App {
-  private health = inject(HealthApi);
   private router = inject(Router);
+  private element = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly auth = inject(AuthStore);
+  protected readonly menuOpen = signal(false);
 
   protected logout(): void {
+    this.menuOpen.set(false);
     this.auth.logout();
     this.router.navigateByUrl('/');
   }
 
-  /** Polled every 60 s. A failed call means the backend itself cannot be reached. */
-  protected readonly aiStatus = toSignal(
-    timer(0, 60_000).pipe(
-      switchMap(() =>
-        this.health.llm().pipe(
-          map((h) => (h.status === 'ok' ? 'AI online · ' + h.model : 'AI ' + h.status)),
-          catchError(() => of('Backend not reachable')),
-        ),
-      ),
-    ),
-    { initialValue: 'Checking AI…' },
-  );
-
-  protected readonly aiOk = computed(() => this.aiStatus().startsWith('AI online'));
+  protected closeOnOutsideClick(event: Event): void {
+    const menu = this.element.nativeElement.querySelector('.account-menu');
+    if (!menu?.contains(event.target as Node)) this.menuOpen.set(false);
+  }
 }

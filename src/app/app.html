@@ -1,21 +1,34 @@
 <header class="app-header border-bottom bg-white">
   <nav class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
     <a class="fw-bold text-dark text-decoration-none fs-6" routerLink="/">
-      Recruitment &amp; Career Gap Platform
+      TalentIQ
     </a>
     <div class="role-switch btn-group" role="group" aria-label="Workspace">
       <a class="btn btn-sm" routerLink="/applicant" routerLinkActive="active">Applicant</a>
       <a class="btn btn-sm" routerLink="/recruiter" routerLinkActive="active">Recruiter</a>
     </div>
-    <span class="small text-secondary d-flex align-items-center gap-2" role="status">
-      <span class="status-dot" [class.is-ok]="aiOk()" aria-hidden="true"></span>
-      {{ aiStatus() }}
-    </span>
     <div class="d-flex align-items-center gap-2 small">
       @if (auth.user(); as user) {
         <a class="btn btn-sm btn-outline-primary" routerLink="/history" routerLinkActive="active">My history</a>
-        <span class="text-secondary text-truncate account-name" [title]="user.email">{{ user.name }}</span>
-        <button class="btn btn-sm btn-link text-secondary" type="button" (click)="logout()">Log out</button>
+        <div
+          class="position-relative account-menu"
+          (keydown.escape)="menuOpen.set(false)"
+        >
+          <button
+            class="btn btn-sm btn-link text-secondary text-decoration-none dropdown-toggle account-toggle"
+            type="button"
+            [title]="user.email"
+            [attr.aria-expanded]="menuOpen()"
+            (click)="menuOpen.set(!menuOpen())"
+          >
+            <span class="d-inline-block text-truncate align-bottom account-name">{{ user.name }}</span>
+          </button>
+          @if (menuOpen()) {
+            <div class="dropdown-menu show end-0">
+              <button class="dropdown-item" type="button" (click)="logout()">Log out</button>
+            </div>
+          }
+        </div>
       } @else {
         <a class="btn btn-sm btn-link" routerLink="/login">Log in</a>
         <a class="btn btn-sm btn-primary" routerLink="/register">Sign up</a>
