@@ -1,0 +1,113 @@
+.segmented {
+  background: #f4f4f5;
+  border-radius: 8px;
+  padding: 4px;
+
+  .btn {
+    border: 0;
+    color: #3f3f46;
+  }
+  .btn.active {
+    background: #fff;
+    color: var(--app-primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  }
+}
+
+.hours {
+  width: 120px;
+}
+
+.custom-length {
+  width: 220px;
+}
+
+// Vertical line joins the numbered dots; it stops at the last phase.
+.phase {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 16px;
+
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 32px;
+    bottom: 0;
+    left: 15px;
+    width: 2px;
+    background: #d4d4d8;
+  }
+
+  article {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.dot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--app-primary);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--app-primary);
+  font-size: 14px;
+  font-weight: 600;
+
+  &.is-open {
+    background: var(--app-primary);
+    color: #fff;
+  }
+}
+
+.phase-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: start;
+
+  .badge {
+    white-space: normal;
+  }
+}
+
+.phase-body {
+  padding: 0 20px 20px;
+}
+
+.weeks {
+  color: var(--app-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.resource {
+  padding: 4px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+}
+
+.milestone {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
+}
+
+.outcome {
+  color: var(--app-primary-dark);
+}

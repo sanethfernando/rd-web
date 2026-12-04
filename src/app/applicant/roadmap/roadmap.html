@@ -1,0 +1,207 @@
+<div class="d-flex flex-column gap-4">
+  <app-stepper [active]="3" [analysisId]="id()" />
+
+  <section class="app-card p-4 d-flex flex-column gap-3">
+    <h1 class="h4 fw-bold mb-0">Your upskilling roadmap</h1>
+
+    <form class="d-flex flex-wrap align-items-end gap-3" (ngSubmit)="generate()">
+      <fieldset>
+        <legend class="small fw-semibold mb-2">Target timeframe</legend>
+        <div class="segmented d-flex flex-wrap gap-1">
+          @for (preset of presets; track preset.label) {
+            <button
+              type="button"
+              class="btn btn-sm"
+              [class.active]="selected() === preset.label"
+              [attr.aria-pressed]="selected() === preset.label"
+              (click)="selected.set(preset.label)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+          <button
+            type="button"
+            class="btn btn-sm"
+            [class.active]="selected() === 'Custom'"
+            [attr.aria-pressed]="selected() === 'Custom'"
+            (click)="selected.set('Custom')"
+          >
+            Custom
+          </button>
+        </div>
+      </fieldset>
+
+      @if (selected() === 'Custom') {
+        <div>
+          <label class="form-label small fw-semibold" for="custom-value">Length</label>
+          <div class="input-group custom-length">
+            <input
+              id="custom-value"
+              name="customValue"
+              type="number"
+              class="form-control"
+              min="1"
+              max="52"
+              [ngModel]="customValue()"
+              (ngModelChange)="customValue.set($event)"
+            />
+            <select
+              name="customUnit"
+              class="form-select"
+              aria-label="Unit"
+              [ngModel]="customUnit()"
+              (ngModelChange)="customUnit.set($event)"
+            >
+              <option value="weeks">weeks</option>
+              <option value="months">months</option>
+            </select>
+          </div>
+        </div>
+      }
+
+      <div>
+        <label class="form-label small fw-semibold" for="hours">Hours per week</label>
+        <input
+          id="hours"
+          name="hours"
+          type="number"
+          class="form-control hours"
+          min="1"
+          [max]="maxHours"
+          [ngModel]="hours()"
+          (ngModelChange)="hours.set($event)"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="!!formError() || generating() || loading()"
+      >
+        {{ generating() ? 'Generating…' : 'Generate roadmap' }}
+      </button>
+    </form>
+
+    @if (formError(); as error) {
+      <div class="small text-gap" role="alert">{{ error }}</div>
+    } @else {
+      <div class="small text-secondary">{{ preview() }}</div>
+    }
+  </section>
+
+  @if (loading()) {
+    <p class="text-secondary mb-0" role="status">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading saved
+      roadmaps…
+    </p>
+  }
+  @if (generating()) {
+    <p class="text-secondary mb-0" role="status">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Building your
+      plan. This can take a minute…
+    </p>
+  }
+  @if (loadError(); as error) {
+    <div class="alert alert-gap mb-0" role="alert">
+      <strong>Could not load saved roadmaps.</strong> {{ error }}
+    </div>
+  }
+  @if (generateError(); as error) {
+    <div class="alert alert-gap mb-0" role="alert">
+      <strong>Could not create the roadmap.</strong> {{ error }}
+    </div>
+  }
+
+  @if (plan(); as p) {
+    @if (p.meta.source === 'fallback') {
+      <app-fallback-banner
+        [warnings]="p.meta.warnings"
+        [busy]="generating()"
+        (retry)="retryWithAi()"
+      />
+    }
+
+    <h2 class="h6 fw-semibold mb-0">
+      Plan for {{ p.timeframeLabel }} · {{ p.hoursPerWeek }} hours per week
+    </h2>
+
+    <ol class="timeline list-unstyled mb-0">
+      @for (phase of p.phases; track phase.slot) {
+        <li class="phase">
+          <span class="dot" [class.is-open]="open().has(phase.slot)" aria-hidden="true">{{
+            phase.slot
+          }}</span>
+          <article class="app-card">
+            <button
+              type="button"
+              class="phase-head"
+              [attr.aria-expanded]="open().has(phase.slot)"
+              (click)="toggle(phase.slot)"
+            >
+              <span class="weeks">
+                {{
+                  phase.startWeek === phase.endWeek
+                    ? 'Week ' + phase.startWeek
+                    : 'Weeks ' + phase.startWeek + '–' + phase.endWeek
+                }}
+              </span>
+              <span class="fw-semibold">{{ phase.title }}</span>
+              @for (skill of phase.focusSkills; track $index) {
+                <span class="badge badge-soft-orange">{{ skill }}</span>
+              }
+              <span class="chevron ms-auto" aria-hidden="true">{{
+                open().has(phase.slot) ? '▴' : '▾'
+              }}</span>
+            </button>
+
+            @if (open().has(phase.slot)) {
+              <div class="phase-body d-flex flex-column gap-3">
+                <div class="row g-3 small">
+                  <div class="col-md-6">
+                    <h3 class="h6 small fw-bold">Objectives</h3>
+                    <ul class="mb-0 ps-3">
+                      @for (objective of phase.objectives; track $index) {
+                        <li>{{ objective }}</li>
+                      }
+                    </ul>
+                  </div>
+                  <div class="col-md-6">
+                    <h3 class="h6 small fw-bold">Activities</h3>
+                    <ul class="mb-0 ps-3">
+                      @for (activity of phase.activities; track $index) {
+                        <li>{{ activity }}</li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+                @if (phase.resources.length) {
+                  <div class="d-flex flex-wrap gap-2">
+                    @for (resource of phase.resources; track $index) {
+                      <span class="resource small"
+                        >{{ resource.name }} · {{ resource.type | titlecase }}</span
+                      >
+                    }
+                  </div>
+                }
+                <div class="milestone small"><strong>Milestone:</strong> {{ phase.milestone }}</div>
+              </div>
+            }
+          </article>
+        </li>
+      }
+    </ol>
+
+    <section class="panel-have p-3">
+      <h2 class="h6 fw-semibold outcome">Expected outcome</h2>
+      <p class="small mb-0 outcome">{{ p.finalOutcome }}</p>
+    </section>
+  } @else if (!loading() && !generating() && !loadError()) {
+    <p class="text-secondary mb-0">Choose a timeframe and generate your first roadmap.</p>
+  }
+
+  <div>
+    <a class="btn btn-outline-secondary" [routerLink]="['/applicant/analysis', id()]"
+      >Back to gap analysis</a
+    >
+  </div>
+</div>
