@@ -141,3 +141,31 @@ export interface LlmHealth {
   model: string;
   latencyMs: number | null;
 }
+
+// ---- Optional accounts (/api/auth, /api/me)
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+  /** Only in the local demo, which has no email server. */
+  resetToken: string | null;
+}
+
+export interface HistoryEntry {
+  kind: 'analysis' | 'evaluation';
+  id: string;
+  title: string;
+  detail: string;
+  score: number;
+  createdAt: string;
+}
