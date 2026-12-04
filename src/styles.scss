@@ -33,13 +33,14 @@ main:has(.auth-card) {
 }
 
 .btn-primary {
-  --bs-btn-bg: var(--app-primary);
-  --bs-btn-border-color: var(--app-primary);
-  --bs-btn-hover-bg: var(--app-primary-dark);
-  --bs-btn-hover-border-color: var(--app-primary-dark);
-  --bs-btn-active-bg: var(--app-primary-dark);
-  --bs-btn-disabled-bg: var(--app-primary);
-  --bs-btn-disabled-border-color: var(--app-primary);
+  --bs-btn-bg: #134ba8;
+  --bs-btn-border-color: #134ba8;
+  --bs-btn-hover-bg: #0e3a85;
+  --bs-btn-hover-border-color: #0e3a85;
+  --bs-btn-active-bg: #0b2f6e;
+  --bs-btn-active-border-color: #0b2f6e;
+  --bs-btn-disabled-bg: #134ba8;
+  --bs-btn-disabled-border-color: #134ba8;
 }
 
 .app-card {
@@ -162,8 +163,8 @@ a {
   box-shadow: 0 6px 14px -6px rgb(26 95 208 / 60%);
 }
 .btn-outline-primary {
-  --bs-btn-color: var(--app-primary);
-  --bs-btn-border-color: #c6daf8;
+  --bs-btn-color: #134ba8;
+  --bs-btn-border-color: #9fc2f5;
   --bs-btn-hover-bg: var(--app-primary-soft);
   --bs-btn-hover-color: var(--app-primary-dark);
   --bs-btn-hover-border-color: #9fc2f5;
