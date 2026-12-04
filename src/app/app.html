@@ -1,11 +1,30 @@
 <header class="app-header border-bottom bg-white">
   <nav class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
-    <a class="fw-bold text-dark text-decoration-none fs-6" routerLink="/">
-      TalentIQ
+    <a class="brand" routerLink="/" aria-label="TalentIQ home">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="brand-fill" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#0b2a6f" />
+            <stop offset="1" stop-color="#1d6fe0" />
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="8" fill="url(#brand-fill)" />
+        <!-- A "T" beside three rising bars: talent and measured growth -->
+        <path d="M6 9h11v3.2h-3.9V24H9.9V12.2H6z" fill="#fff" />
+        <path d="M16.5 19h2.6v5h-2.6zM20.2 15.5h2.6V24h-2.6zM23.9 9h2.6v15h-2.6z" fill="#9fd0ff" />
+      </svg>
+      <span class="brand-name">Talent<span>IQ</span></span>
     </a>
     <div class="role-switch btn-group" role="group" aria-label="Workspace">
-      <a class="btn btn-sm" routerLink="/applicant" routerLinkActive="active">Applicant</a>
-      <a class="btn btn-sm" routerLink="/recruiter" routerLinkActive="active">Recruiter</a>
+      @if (auth.user()?.role) {
+        <a class="btn btn-sm" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      }
+      @if (auth.user()?.role !== 'RECRUITER') {
+        <a class="btn btn-sm" routerLink="/applicant" routerLinkActive="active">Applicant</a>
+      }
+      @if (auth.user()?.role !== 'APPLICANT') {
+        <a class="btn btn-sm" routerLink="/recruiter" routerLinkActive="active">Recruiter</a>
+      }
     </div>
     <div class="d-flex align-items-center gap-2 small">
       @if (auth.user(); as user) {
