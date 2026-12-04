@@ -1,0 +1,74 @@
+<div class="d-flex flex-column gap-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Evaluation results</h1>
+      @if (evaluation(); as e) {
+        <p class="text-secondary mb-0">
+          {{ e.jdTitle }} · {{ e.ranking.length }} candidates evaluated
+        </p>
+      }
+    </div>
+    <button type="button" class="btn btn-outline-secondary" (click)="newEvaluation()">
+      New evaluation
+    </button>
+  </div>
+
+  @if (loading()) {
+    <p class="text-secondary mb-0" role="status">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading the
+      evaluation…
+    </p>
+  }
+  @if (loadError(); as error) {
+    <div class="alert alert-gap mb-0" role="alert">
+      <strong>Could not load this evaluation.</strong> {{ error }}
+    </div>
+  }
+
+  @if (evaluation(); as e) {
+    @if (e.meta.source === 'fallback' && tab() !== 'graph') {
+      <app-fallback-banner
+        [warnings]="e.meta.warnings"
+        [busy]="retrying()"
+        [canRetry]="!!e.jdDocumentId"
+        (retry)="retryWithAi()"
+      />
+    }
+    @if (retryError(); as error) {
+      <div class="alert alert-gap mb-0" role="alert">
+        <strong>Retry failed.</strong> {{ error }}
+      </div>
+    }
+
+    <ul class="nav nav-underline border-bottom" role="tablist">
+      @for (item of tabs; track item.key) {
+        <li class="nav-item" role="presentation">
+          <button
+            type="button"
+            class="nav-link"
+            role="tab"
+            [id]="'tab-' + item.key"
+            [class.active]="tab() === item.key"
+            [attr.aria-selected]="tab() === item.key"
+            (click)="select(item.key)"
+          >
+            {{ item.label }}
+          </button>
+        </li>
+      }
+    </ul>
+
+    <!-- Hidden rather than removed, so selections are kept when switching tabs. -->
+    <div role="tabpanel" aria-labelledby="tab-ranking" [hidden]="tab() !== 'ranking'">
+      <app-ranking-tab [evaluation]="e" />
+    </div>
+    <div role="tabpanel" aria-labelledby="tab-comparison" [hidden]="tab() !== 'comparison'">
+      <app-comparison-tab [evaluation]="e" />
+    </div>
+    @if (graphOpened()) {
+      <div role="tabpanel" aria-labelledby="tab-graph" [hidden]="tab() !== 'graph'">
+        <app-graph-tab [evaluationId]="e.evaluationId" />
+      </div>
+    }
+  }
+</div>

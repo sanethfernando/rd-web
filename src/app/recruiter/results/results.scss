@@ -1,0 +1,7 @@
+.nav-link:not(.active) {
+  color: #52525b;
+}
+
+.nav-link.active {
+  color: var(--app-primary);
+}
