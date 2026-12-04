@@ -1,0 +1,28 @@
+.role-switch {
+  background: #f4f4f5;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 4px;
+
+  .btn {
+    border: 0;
+    border-radius: 6px !important;
+    color: #3f3f46;
+    font-weight: 500;
+  }
+  .btn.active {
+    background: #fff;
+    color: #18181b;
+    font-weight: 600;
+  }
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--app-gap);
+}
+.status-dot.is-ok {
+  background: #16a34a;
+}

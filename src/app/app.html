@@ -1,0 +1,18 @@
+<header class="app-header border-bottom bg-white">
+  <nav class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
+    <a class="fw-bold text-dark text-decoration-none fs-6" routerLink="/">
+      Recruitment &amp; Career Gap Platform
+    </a>
+    <div class="role-switch btn-group" role="group" aria-label="Workspace">
+      <a class="btn btn-sm" routerLink="/applicant" routerLinkActive="active">Applicant</a>
+      <a class="btn btn-sm" routerLink="/recruiter" routerLinkActive="active">Recruiter</a>
+    </div>
+    <span class="small text-secondary d-flex align-items-center gap-2" role="status">
+      <span class="status-dot" [class.is-ok]="aiOk()" aria-hidden="true"></span>
+      {{ aiStatus() }}
+    </span>
+  </nav>
+</header>
+<main class="container-xl py-4">
+  <router-outlet />
+</main>
