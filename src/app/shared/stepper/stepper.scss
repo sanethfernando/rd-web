@@ -1,0 +1,46 @@
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--app-muted);
+  text-decoration: none;
+}
+
+.circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #a1a1aa;
+  font-size: 13px;
+}
+
+.step.active,
+.step.done {
+  color: var(--app-primary);
+}
+.step.active {
+  font-weight: 600;
+}
+.step.active .circle {
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  color: #fff;
+}
+.step.done .circle {
+  background: #dbeafe;
+  border-color: #dbeafe;
+  color: #1e40af;
+}
+
+.line {
+  width: 48px;
+  height: 2px;
+  background: #d4d4d8;
+}
+.line.is-done {
+  background: var(--app-primary);
+}

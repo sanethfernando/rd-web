@@ -1,0 +1,23 @@
+<ol
+  class="stepper list-unstyled d-flex flex-wrap align-items-center gap-3 mb-0"
+  aria-label="Progress"
+>
+  @for (step of steps(); track step.number) {
+    @if (step.number > 1) {
+      <li class="line" [class.is-done]="step.state !== 'todo'" aria-hidden="true"></li>
+    }
+    <li [attr.aria-current]="step.state === 'active' ? 'step' : null">
+      @if (step.link) {
+        <a class="step" [class]="step.state" [routerLink]="step.link">
+          <span class="circle">✓</span>{{ step.label }}
+        </a>
+      } @else {
+        <span class="step" [class]="step.state">
+          <span class="circle">{{ step.state === 'done' ? '✓' : step.number }}</span>{{
+            step.label
+          }}
+        </span>
+      }
+    </li>
+  }
+</ol>
