@@ -1,0 +1,109 @@
+<div class="d-flex flex-column gap-3">
+  @if (loading()) {
+    <p class="text-secondary mb-0" role="status">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Preparing the
+      skill graph. This can take a minute…
+    </p>
+  }
+  @if (error(); as message) {
+    <div
+      class="alert alert-gap mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2"
+      role="alert"
+    >
+      <span><strong>Could not load the graph.</strong> {{ message }}</span>
+      <button
+        type="button"
+        class="btn btn-sm btn-light border"
+        [disabled]="loading()"
+        (click)="retry()"
+      >
+        Try again
+      </button>
+    </div>
+  }
+
+  @if (graph(); as g) {
+    @if (g.meta.source === 'fallback') {
+      <app-fallback-banner [warnings]="g.meta.warnings" [busy]="loading()" (retry)="retry()" />
+    }
+    <div class="row g-4">
+      <div class="col-lg-9">
+        <section class="app-card p-4">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-semibold mb-0">Skill Knowledge Graph</h2>
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              (click)="view()?.zoomToFit()"
+            >
+              Zoom to fit
+            </button>
+          </div>
+          <app-skill-graph-view
+            [data]="g"
+            [highlight]="highlightSet()"
+            (nodeSelected)="selected.set($event)"
+          />
+          <p class="small text-secondary mt-2 mb-0">
+            Drag to rearrange · scroll to zoom · hover for details · click a node to inspect
+          </p>
+        </section>
+      </div>
+
+      <aside class="col-lg-3 d-flex flex-column gap-3">
+        <div class="app-card p-3">
+          <label for="highlight" class="form-label small fw-semibold">Highlight candidate</label>
+          <select
+            id="highlight"
+            class="form-select"
+            (change)="highlighted.set($any($event.target).value)"
+          >
+            <option value="" [selected]="highlighted() === ''">All candidates</option>
+            @for (c of candidates(); track c.id) {
+              <option [value]="c.id" [selected]="highlighted() === c.id">{{ c.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="app-card p-3">
+          <h3 class="h6 fw-semibold">Legend</h3>
+          <ul class="list-unstyled small mb-0">
+            @for (item of legend; track item.label) {
+              <li class="d-flex align-items-center gap-2 mb-1">
+                <span
+                  class="dot"
+                  [style.background]="item.style.fill"
+                  [style.border-color]="item.style.stroke"
+                  aria-hidden="true"
+                ></span>
+                {{ item.label }}
+              </li>
+            }
+            <li class="d-flex align-items-center gap-2">
+              <span class="dash" aria-hidden="true"></span>Skill relation (e.g. prerequisite)
+            </li>
+          </ul>
+        </div>
+
+        <div class="app-card p-3 small">
+          <h3 class="h6 fw-semibold">Stats</h3>
+          <div>{{ g.stats.skills }} skills · {{ g.stats.required }} required</div>
+          <div>Required skills no candidate has: {{ g.stats.gaps }}</div>
+          <div>Domain competencies: {{ g.stats.domains }}</div>
+          <div>Skill relations: {{ g.stats.relations }}</div>
+        </div>
+
+        <div class="panel-gap p-3 small selected" aria-live="polite">
+          @if (selected(); as node) {
+            <h3 class="h6 fw-semibold">Selected: {{ node.label }}</h3>
+            @for (fact of facts(); track $index) {
+              <div>{{ fact }}</div>
+            }
+          } @else {
+            Click a node to see its details.
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</div>
