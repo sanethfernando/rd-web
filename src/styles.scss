@@ -78,3 +78,13 @@
   border-color: var(--app-primary);
   background: var(--app-primary-soft);
 }
+
+// Error and warning text in the orange "gap" colour
+.alert-gap {
+  background: var(--app-gap-soft);
+  border: 1px solid #fdba74;
+  color: #9a3412;
+}
+.text-gap {
+  color: #9a3412;
+}
