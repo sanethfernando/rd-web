@@ -14,19 +14,22 @@ import { Component, input, output } from '@angular/core';
           <div>{{ warning }}</div>
         }
       </div>
-      <button
-        type="button"
-        class="btn btn-sm btn-light border"
-        [disabled]="busy()"
-        (click)="retry.emit()"
-      >
-        {{ busy() ? 'Retrying…' : 'Retry with AI' }}
-      </button>
+      @if (canRetry()) {
+        <button
+          type="button"
+          class="btn btn-sm btn-light border"
+          [disabled]="busy()"
+          (click)="retry.emit()"
+        >
+          {{ busy() ? 'Retrying…' : 'Retry with AI' }}
+        </button>
+      }
     </div>
   `,
 })
 export class FallbackBanner {
   readonly warnings = input<string[]>([]);
   readonly busy = input(false);
+  readonly canRetry = input(true);
   readonly retry = output<void>();
 }

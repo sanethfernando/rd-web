@@ -99,6 +99,8 @@ export interface MatrixRow {
 }
 export interface Evaluation {
   evaluationId: string;
+  /** Needed for "Retry with AI"; the button is hidden when the backend does not send it. */
+  jdDocumentId?: string;
   jdTitle: string;
   ranking: RankedCandidate[];
   matrix: MatrixRow[];
