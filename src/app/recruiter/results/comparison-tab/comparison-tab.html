@@ -1,0 +1,114 @@
+<div class="d-flex flex-column gap-4">
+  <section class="app-card p-4">
+    <h2 class="h5 fw-semibold">Skill matrix</h2>
+    <p class="small text-secondary">
+      Job requirements × candidates. Rows no candidate covers are highlighted as team-wide gaps.
+    </p>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 matrix">
+        <thead>
+          <tr class="small text-secondary text-uppercase">
+            <th scope="col">Requirement</th>
+            <th scope="col">Importance</th>
+            @for (c of candidates(); track c.candidateId) {
+              <th scope="col">{{ c.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of evaluation().matrix; track $index) {
+            <tr [class.team-gap]="row.teamGap">
+              <th scope="row" class="fw-medium">
+                {{ row.requirement }}
+                @if (row.teamGap) {
+                  <span class="badge badge-soft-orange ms-1">Gap</span>
+                }
+              </th>
+              <td>
+                <span
+                  class="badge"
+                  [class]="row.importance === 'required' ? 'badge-soft-blue' : 'badge-soft-gray'"
+                >
+                  {{ row.importance === 'required' ? 'Required' : 'Preferred' }}
+                </span>
+              </td>
+              @for (c of candidates(); track c.candidateId) {
+                <td class="small text-nowrap">
+                  @if (row.has[c.candidateId]) {
+                    <span class="has">✓ Has</span>
+                  } @else {
+                    <span class="text-secondary">✕ Missing</span>
+                  }
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="candidates().length + 2" class="text-secondary">
+                No requirements were found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="app-card p-4 d-flex flex-column gap-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <h2 class="h5 fw-semibold mb-0">Compare side by side</h2>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="small text-secondary">Select 2 or 3:</span>
+        @for (c of candidates(); track c.candidateId) {
+          <button
+            type="button"
+            class="chip"
+            [class.on]="selected().includes(c.candidateId)"
+            [attr.aria-pressed]="selected().includes(c.candidateId)"
+            [attr.aria-disabled]="locked(c.candidateId)"
+            (click)="toggle(c.candidateId)"
+          >
+            {{ c.name }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="row g-3">
+      @for (c of compared(); track c.candidateId) {
+        <div class="col-md">
+          <article class="compare h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h3 class="h5 fw-semibold">{{ c.name }}</h3>
+              <span class="score">{{ c.finalScore.toFixed(0) }}</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="badge badge-soft-gray"
+                >{{ c.requiredMatched }} / {{ c.requiredTotal }} required</span
+              >
+              <span class="badge badge-soft-gray">{{
+                c.years === null ? 'Experience not stated' : c.years + ' yrs'
+              }}</span>
+            </div>
+            <h4 class="small fw-bold">Strengths</h4>
+            <ul class="small ps-3">
+              @for (item of c.strengths; track $index) {
+                <li>{{ item }}</li>
+              } @empty {
+                <li>None listed</li>
+              }
+            </ul>
+            <h4 class="small fw-bold">Weaknesses</h4>
+            <ul class="small ps-3 mb-0">
+              @for (item of c.weaknesses; track $index) {
+                <li>{{ item }}</li>
+              } @empty {
+                <li>None listed</li>
+              }
+            </ul>
+          </article>
+        </div>
+      }
+    </div>
+  </section>
+</div>

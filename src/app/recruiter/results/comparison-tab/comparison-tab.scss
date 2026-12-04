@@ -1,0 +1,44 @@
+.matrix {
+  .team-gap > * {
+    background: var(--app-gap-soft);
+  }
+}
+
+.has {
+  color: var(--app-primary);
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 1px solid #d4d4d8;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+
+  &.on {
+    border-color: var(--app-primary);
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 600;
+  }
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+  // Only unavailable choices fade; a locked selected chip must still look selected.
+  &[aria-disabled='true']:not(.on) {
+    opacity: 0.65;
+  }
+}
+
+.compare {
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.score {
+  color: var(--app-primary);
+  font-size: 24px;
+  font-weight: 700;
+}
