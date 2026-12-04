@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+textarea {
+  min-height: 260px;
+}
+
+.file-row {
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+}
+
+.name {
+  min-width: 0;
+}

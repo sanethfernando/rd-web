@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
 import { ApplicantApi } from '../../core/api/applicant.api';
@@ -9,14 +8,13 @@ import { DocumentOut } from '../../core/models/api.models';
 import { ApplicantStore } from '../../core/stores/applicant.store';
 import { FileDrop } from '../../shared/file-drop/file-drop';
 import { validateFile } from '../../shared/file-validation';
+import { JdInput } from '../../shared/jd-input/jd-input';
+import { JD_MAX_CHARS, JD_MIN_CHARS } from '../../shared/jd-input/jd-limits';
 import { Stepper } from '../../shared/stepper/stepper';
-
-export const JD_MIN_CHARS = 100;
-export const JD_MAX_CHARS = 20_000;
 
 @Component({
   selector: 'app-upload',
-  imports: [FileDrop, FormsModule, Stepper],
+  imports: [FileDrop, JdInput, Stepper],
   templateUrl: './upload.html',
   styleUrl: './upload.scss',
 })
@@ -25,9 +23,6 @@ export class Upload {
   private readonly applicant = inject(ApplicantApi);
   private readonly router = inject(Router);
   protected readonly store = inject(ApplicantStore);
-
-  protected readonly jdMin = JD_MIN_CHARS;
-  protected readonly jdMax = JD_MAX_CHARS;
 
   readonly cvBusy = signal(false);
   readonly jdBusy = signal(false);
