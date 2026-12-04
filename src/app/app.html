@@ -4,7 +4,7 @@
       <span class="brand-name">Talent<span>IQ</span></span>
     </a>
     <div class="role-switch btn-group" role="group" aria-label="Workspace">
-      @if (auth.user()?.role) {
+      @if (auth.user()) {
         <a class="btn btn-sm" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
       }
       @if (auth.user()?.role !== 'RECRUITER') {
@@ -32,6 +32,9 @@
           </button>
           @if (menuOpen()) {
             <div class="dropdown-menu show end-0">
+              <a class="dropdown-item" routerLink="/dashboard" (click)="menuOpen.set(false)">Dashboard</a>
+              <a class="dropdown-item" routerLink="/history" (click)="menuOpen.set(false)">My history</a>
+              <hr class="dropdown-divider" />
               <button class="dropdown-item" type="button" (click)="logout()">Log out</button>
             </div>
           }
